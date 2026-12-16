@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CERIA — Cegah dan Kenali Risiko Anemia | Kota Pekanbaru</title>
+  <meta name="description" content="CERIA (Cegah dan Kenali Risiko Anemia) — Platform edukasi kesehatan dan skrining awal risiko anemia di Kota Pekanbaru oleh Kelompok 2 Institut Kesehatan Payung Negeri Pekanbaru." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4C32 4 12 27 12 41a20 20 0 0 0 40 0C52 27 32 4 32 4z' fill='%23b52145'/%3E%3Ccircle cx='25' cy='39' r='2.8' fill='%23fff1f4'/%3E%3Ccircle cx='39' cy='39' r='2.8' fill='%23fff1f4'/%3E%3Cpath d='M23 46c2.5 3.5 15.5 3.5 18 0' fill='none' stroke='%23fff1f4' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#beranda" class="brand" data-nav="home">
+        <div class="brand-icon brand-icon-ceria" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 64 64" fill="none">
+            <path d="M32 5C32 5 13 27 13 41a19 19 0 0 0 38 0C51 27 32 5 32 5z" fill="#b52145"/>
+            <circle cx="25" cy="39" r="2.7" fill="#fff1f4"/>
+            <circle cx="39" cy="39" r="2.7" fill="#fff1f4"/>
+            <path d="M23.5 45.5c2.5 3.4 14.5 3.4 17 0" stroke="#fff1f4" stroke-width="2.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <strong>CERIA</strong>
+          <span>Cegah &amp; Kenali Risiko Anemia</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Navigasi Utama">
+        <button type="button" class="nav-link active" data-nav="home">Beranda</button>
+        <button type="button" class="nav-link" data-nav="edukasi">Edukasi</button>
+        <button type="button" class="nav-link" data-nav="skrining">Skrining</button>
+      </nav>
+
+      <div class="nav-actions">
+        <span id="db-status-badge" class="status-pill status-local" title="Status Koneksi Database">
+          <span class="dot"></span>
+          <span class="status-text">Memeriksa...</span>
+        </span>
+        <button type="button" id="nav-admin-btn" class="nav-admin-pill" data-nav="admin">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>Admin</span>
+        </button>
+        <button type="button" id="mobile-menu-btn" class="mobile-toggle" aria-label="Buka Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-menu" class="mobile-drawer hidden">
+      <button type="button" class="nav-link active" data-nav="home">Beranda</button>
+      <button type="button" class="nav-link" data-nav="edukasi">Edukasi Anemia</button>
+      <button type="button" class="nav-link" data-nav="skrining">Skrining Risiko</button>
+      <button type="button" class="nav-link" data-nav="admin">Portal Admin</button>
+    </div>
+  </header>
+
+  <!-- ====================================================================== -->
+  <!-- VIEW 1: BERANDA (HOME)                                                 -->
+  <!-- ====================================================================== -->
+  <main id="view-home" class="view-section">
+    <section class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <img
+            src="assets/logo-ceria.jpg"
+            alt="CERIA — Cegah dan Kenali Risiko Anemia. Kenali Lebih Awal, Cegah Lebih Baik."
+            class="hero-ceria-logo"
+          />
+          <div class="hero-eyebrow">
+            <span class="pulse-dot"></span>
+            <span>Proyek Independent Kelompok 2 • Institut Kesehatan Payung Negeri Pekanbaru</span>
+          </div>
+          <h1 class="hero-title">
+            Deteksi Dini &amp; Edukasi <span>Risiko Anemia</span> Berbasis Klinis
+          </h1>
+          <p class="hero-subtitle">
+            Media informasi kesehatan dan skrining awal risiko anemia bagi Remaja Putri, Wanita Usia Subur, Ibu Hamil, dan Masyarakat Kota Pekanbaru berdasarkan pedoman Kemenkes RI dan WHO.
+          </p>
+
+          <div class="hero-cta-group">
+            <button type="button" class="btn btn-primary btn-lg" data-nav="skrining">
+              <span>Mulai Skrining Risiko</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
+            <button type="button" class="btn btn-outline btn-lg" data-nav="edukasi">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              <span>Pusat Edukasi</span>
+            </button>
+          </div>
+
+          <div class="hero-metrics">
+            <div class="metric-chip">
+              <strong>12 Indikator</strong>
+              <span>Gejala 5L, Gizi &amp; TTD</span>
+            </div>
+            <div class="metric-chip">
+              <strong>Standar WHO</strong>
+              <span>Ambang Batas Hb 2025</span>
+            </div>
+            <div class="metric-chip">
+              <strong>16 Wilayah</strong>
+              <span>Kecamatan Pekanbaru</span>
+            </div>
+          </div>
+
+          <div class="hero-disclaimer">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <span><strong>Batasan Klinis:</strong> Platform ini merupakan sarana edukasi dan skrining awal, bukan alat diagnosis medis maupun pengganti pemeriksaan kadar Hemoglobin (Hb) oleh tenaga kesehatan.</span>
+          </div>
+        </div>
+
+        <!-- WIDGET INTERAKTIF: CEK AMBANG BATAS HB WHO -->
+        <div class="hb-checker-card" aria-label="Simulasi Ambang Batas Hemoglobin WHO">
+          <div class="hb-checker-head">
+            <div>
+              <span class="pill-crimson">Referensi Interaktif WHO &amp; Kemenkes RI</span>
+              <h3>Simulasi Ambang Batas Hb</h3>
+            </div>
+            <div class="hb-readout" id="hb-readout-badge">
+              <strong id="hb-value-display">11.8</strong>
+              <span>g/dL</span>
+            </div>
+          </div>
+
+          <div class="hb-group-tabs" id="hb-group-tabs"></div>
+
+          <div class="hb-slider-wrap">
+            <div class="hb-slider-labels">
+              <span>6.0 g/dL</span>
+              <span class="hb-cutoff-hint" id="hb-cutoff-hint">Batas normal: ≥ 12,0 g/dL</span>
+              <span>16.0 g/dL</span>
+            </div>
+            <input type="range" id="hb-slider" min="6.0" max="16.0" step="0.1" value="11.8" class="hb-slider" aria-label="Nilai Hemoglobin" />
+            <div class="hb-spectrum-bar">
+              <div class="spec-severe">Berat</div>
+              <div class="spec-mod">Sedang</div>
+              <div class="spec-mild">Ringan</div>
+              <div class="spec-normal">Normal</div>
+            </div>
+          </div>
+
+          <div class="hb-result-box" id="hb-result-box">
+            <div class="hb-status-row">
+              <span class="hb-status-pill" id="hb-status-pill">Anemia Ringan</span>
+              <span class="hb-target-tag" id="hb-target-tag">Remaja Putri (≥ 12 thn)</span>
+            </div>
+            <p id="hb-clinical-note" class="hb-clinical-note"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EKSPLORASI GEJALA 5L INTERAKTIF -->
+    <section class="section-block">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Deteksi Dini Klinis</span>
+          <h2>Kenali Tanda 5L &amp; Gejala Fisik Anemia</h2>
+          <p>Pilih setiap indikator di bawah untuk memahami mekanisme fisiologis yang terjadi saat kadar hemoglobin menurun.</p>
+        </div>
+
+        <div class="five-l-grid">
+          <div class="five-l-pills" id="five-l-pills"></div>
+          <div class="five-l-detail" id="five-l-detail"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KELOMPOK SASARAN PROGRAM -->
+    <section class="section-block section-tinted">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Program Kesehatan Pekanbaru</span>
+          <h2>Fokus Sasaran &amp; Layanan Rujukan</h2>
+          <p>Disesuaikan untuk kelompok berisiko tinggi dan sinergi tindak lanjut bersama fasilitas pelayanan kesehatan.</p>
+        </div>
+
+        <div class="cards-grid-4">
+          <div class="feature-card">
+            <div class="feature-icon-box">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+            </div>
+            <h4>Remaja Putri &amp; Sekolah</h4>
+            <p>Skrining risiko akibat siklus menstruasi dan pemantauan kepatuhan Tablet Tambah Darah (TTD) mingguan.</p>
+            <button type="button" class="card-action-link quick-screen-cat" data-category="Remaja Putri">
+              Skrining Kategori Ini →
+            </button>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon-box">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </div>
+            <h4>Wanita Usia Subur</h4>
+            <p>Menjaga cadangan zat besi dan kadar hemoglobin optimal sebagai persiapan kesehatan pra-kehamilan.</p>
+            <button type="button" class="card-action-link quick-screen-cat" data-category="Wanita Usia Subur (WUS)">
+              Skrining Kategori Ini →
+            </button>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon-box">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <h4>Ibu Hamil</h4>
+            <p>Pemantauan keluhan anemia selama kehamilan untuk mendampingi pemeriksaan rutin ANC di Bidan/Puskesmas.</p>
+            <button type="button" class="card-action-link quick-screen-cat" data-category="Ibu Hamil">
+              Skrining Kategori Ini →
+            </button>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon-box">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01"/><path d="M9 12v.01"/><path d="M9 15v.01"/><path d="M9 18v.01"/></svg>
+            </div>
+            <h4>Mitra Puskesmas &amp; Bidan</h4>
+            <p>Mendorong tindak lanjut pemeriksaan laboratorium kadar Hemoglobin (Hb) di Puskesmas dan Klinik Kota Pekanbaru.</p>
+            <button type="button" class="card-action-link" data-nav="edukasi">
+              Lihat Ambang Batas →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MITOS VS FAKTA INTERAKTIF -->
+    <section class="section-block">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Klarifikasi Medis</span>
+          <h2>Mitos vs Fakta Seputar Anemia</h2>
+          <p>Klik kartu pernyataan di bawah untuk melihat fakta klinis berdasarkan pedoman Kemenkes RI &amp; WHO.</p>
+        </div>
+
+        <div class="myth-grid" id="myth-fact-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ====================================================================== -->
+  <!-- VIEW 2: EDUKASI ANEMIA                                                 -->
+  <!-- ====================================================================== -->
+  <section id="view-edukasi" class="view-section hidden">
+    <div class="container section-block">
+      <div class="section-header">
+        <span class="section-eyebrow">Referensi Kemenkes RI &amp; WHO</span>
+        <h2>Pusat Edukasi Kesehatan Anemia</h2>
+        <p>Eksplorasi materi klinis, tanda fisik, dan simulasi kombinasi gizi untuk mencegah anemia defisiensi besi.</p>
+      </div>
+
+      <div class="edu-layout">
+        <aside id="edu-tabs" class="edu-tabs-col" aria-label="Modul Edukasi"></aside>
+        <div class="edu-main-col">
+          <div id="edu-content"></div>
+
+          <!-- SIMULATOR INTERAKTIF PENYERAPAN ZAT BESI -->
+          <div class="nutrition-sim-card">
+            <div class="nutrition-sim-head">
+              <div>
+                <span class="pill-crimson">Simulasi Gizi Interaktif</span>
+                <h3>Pengaruh Kombinasi Menu terhadap Penyerapan Zat Besi</h3>
+              </div>
+              <div class="sim-toggle-group" role="tablist">
+                <button type="button" class="sim-toggle-btn active" data-sim="optimal">Optimal (+Vitamin C)</button>
+                <button type="button" class="sim-toggle-btn" data-sim="inhibited">Penghambat (Teh/Kopi)</button>
+              </div>
+            </div>
+            <div id="nutrition-sim-body"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- VIEW 3: SKRINING AWAL RISIKO ANEMIA                                    -->
+  <!-- ====================================================================== -->
+  <section id="view-skrining" class="view-section hidden">
+    <div class="container section-block">
+      <div class="section-header">
+        <span class="section-eyebrow">Penilaian Mandiri</span>
+        <h2>Skrining Awal Risiko Anemia</h2>
+        <p>Evaluasi terstruktur gejala klinis 5L, pola gizi zat besi, dan faktor risiko anemia di Kota Pekanbaru.</p>
+      </div>
+
+      <div id="screening-stepper" class="stepper-bar"></div>
+      <div id="screening-wizard-body"></div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- VIEW 4: PORTAL ADMIN & REKAPITULASI RESPONDEN                          -->
+  <!-- ====================================================================== -->
+  <section id="view-admin" class="view-section hidden">
+    <div class="container section-block">
+
+      <!-- BOX LOGIN ADMIN (BERSIH TANPA KREDENSIAL PUBLIK) -->
+      <div id="admin-login-wrapper" class="admin-login-centered">
+        <div class="wizard-card admin-login-card">
+          <div class="admin-login-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <span class="pill-crimson">Akses Terbatas • Role Admin</span>
+          <h3>Portal Administrator</h3>
+          <p class="text-muted">Masuk menggunakan akun administrator terdaftar untuk mengakses statistik sebaran, grafik risiko, dan rekapitulasi responden.</p>
+
+          <form id="admin-login-form" class="form-grid" style="grid-template-columns: 1fr;">
+            <div class="form-group">
+              <label for="admin-email">Email Administrator</label>
+              <input type="email" id="admin-email" required autocomplete="username" placeholder="Masukkan email admin" />
+            </div>
+
+            <div class="form-group">
+              <label for="admin-password">Kata Sandi</label>
+              <div class="password-input-wrap">
+                <input type="password" id="admin-password" required autocomplete="current-password" placeholder="Masukkan kata sandi" />
+                <button type="button" id="toggle-admin-pw" class="pw-toggle-btn" aria-label="Tampilkan atau sembunyikan kata sandi">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div id="admin-login-error" class="alert-error hidden"></div>
+
+            <button type="submit" id="btn-admin-login" class="btn btn-primary btn-full">
+              Masuk ke Dashboard
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- DASHBOARD ADMIN TERAUTENTIKASI -->
+      <div id="admin-dashboard-wrapper" class="hidden">
+        <div class="admin-topbar">
+          <div>
+            <span class="pill-crimson">Dashboard Analitik</span>
+            <h3 id="logged-admin-name">Rekapitulasi Responden</h3>
+            <span id="logged-admin-email" class="text-muted">Role: ADMIN</span>
+          </div>
+          <div class="admin-topbar-actions">
+            <button type="button" id="btn-refresh-admin" class="btn btn-outline">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              <span>Muat Ulang</span>
+            </button>
+            <button type="button" id="btn-export-csv" class="btn btn-secondary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Unduh CSV</span>
+            </button>
+            <button type="button" id="btn-admin-logout" class="btn btn-primary">Keluar</button>
+          </div>
+        </div>
+
+        <!-- KPI SUMMARY -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-head">
+              <span>Total Responden</span>
+              <span class="kpi-icon kpi-icon-slate">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </span>
+            </div>
+            <strong id="kpi-total">0</strong>
+            <small>Seluruh wilayah Kota Pekanbaru</small>
+          </div>
+          <div class="kpi-card kpi-high">
+            <div class="kpi-head">
+              <span>Risiko Tinggi</span>
+              <span class="kpi-icon kpi-icon-red">!</span>
+            </div>
+            <strong id="kpi-high">0</strong>
+            <small id="kpi-high-pct">0% dari total</small>
+          </div>
+          <div class="kpi-card kpi-medium">
+            <div class="kpi-head">
+              <span>Risiko Sedang</span>
+              <span class="kpi-icon kpi-icon-amber">~</span>
+            </div>
+            <strong id="kpi-medium">0</strong>
+            <small id="kpi-medium-pct">0% dari total</small>
+          </div>
+          <div class="kpi-card kpi-low">
+            <div class="kpi-head">
+              <span>Risiko Rendah</span>
+              <span class="kpi-icon kpi-icon-green">✓</span>
+            </div>
+            <strong id="kpi-low">0</strong>
+            <small id="kpi-low-pct">0% dari total</small>
+          </div>
+        </div>
+
+        <!-- GRAFIK ANALITIK -->
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h4>Distribusi Kategori Risiko Anemia</h4>
+            <div class="chart-canvas-box">
+              <canvas id="chart-risk-dist"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h4>Sebaran Responden Berdasarkan Kategori Sasaran</h4>
+            <div class="chart-canvas-box">
+              <canvas id="chart-target-cat"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- TABEL REKAPITULASI RESPONDEN -->
+        <div class="wizard-card">
+          <div class="table-toolbar">
+            <div>
+              <h3>Rekapitulasi Data Responden Skrining</h3>
+              <small id="filtered-count-label" class="text-muted">Memuat data...</small>
+            </div>
+            <div class="filter-group">
+              <input type="text" id="filter-search" placeholder="Cari nama, sekolah, kecamatan..." />
+              <select id="filter-risk">
+                <option value="ALL">Semua Tingkat Risiko</option>
+                <option value="Risiko Tinggi">Risiko Tinggi</option>
+                <option value="Risiko Sedang">Risiko Sedang</option>
+                <option value="Risiko Rendah">Risiko Rendah</option>
+              </select>
+              <select id="filter-category">
+                <option value="ALL">Semua Kategori Sasaran</option>
+                <option value="Remaja Putri">Remaja Putri</option>
+                <option value="Wanita Usia Subur (WUS)">Wanita Usia Subur (WUS)</option>
+                <option value="Ibu Hamil">Ibu Hamil</option>
+                <option value="Masyarakat Umum">Masyarakat Umum</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Waktu</th>
+                  <th>Nama / Usia</th>
+                  <th>Kategori</th>
+                  <th>Sekolah / Kecamatan</th>
+                  <th>Skor</th>
+                  <th>Hasil Risiko</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="respondents-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- REKAP EVALUASI UJI COBA WEBSITE (BAB 3.5) -->
+        <div class="wizard-card">
+          <h3>Rekap Evaluasi Kualitas Layanan</h3>
+          <p class="text-muted" style="margin-bottom: 14px;">Ringkasan penilaian kepuasan dan pemahaman pengguna terhadap informasi skrining.</p>
+          <div id="eval-rekap-box"></div>
+        </div>
+
+        <!-- DAFTAR AKUN ADMIN TERDAFTAR -->
+        <div class="wizard-card">
+          <h3>Daftar Administrator Terdaftar</h3>
+          <p class="text-muted" style="margin-bottom: 14px;">Akun terdaftar dengan hak akses pemantauan dan ekspor rekap responden.</p>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Nama Lengkap</th>
+                  <th>Email</th>
+                  <th>Jabatan / Peran Tim</th>
+                  <th>Role</th>
+                </tr>
+              </thead>
+              <tbody id="admins-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- MODAL DETAIL JAWABAN RESPONDEN -->
+  <div id="detail-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Detail Hasil Skrining Responden</h3>
+        <button type="button" class="modal-close" onclick="closeDetailModal()" aria-label="Tutup">×</button>
+      </div>
+      <div id="detail-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h4>CERIA — Cegah dan Kenali Risiko Anemia</h4>
+          <p>
+            Dikembangkan oleh <strong>Kelompok 2</strong> (Ketua: Mhd. Azzwan • Dosen Pembimbing: Bdn. Violita Dianatha Puteri, S.Tr.Keb., M.Keb) — <strong>Institut Kesehatan Payung Negeri Pekanbaru</strong> (TA 2026/2027).
+          </p>
+        </div>
+        <div>
+          <h4>Referensi Klinis</h4>
+          <p>
+            Kementerian Kesehatan RI (2021, 2023) Pedoman Pencegahan dan Penanggulangan Anemia pada Remaja Putri dan WUS • World Health Organization (WHO, 2025).
+          </p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Proyek Independent Kelompok 2 — Institut Kesehatan Payung Negeri Pekanbaru</span>
+        <span>Media Edukasi &amp; Skrining Awal • Bukan Pengganti Diagnosis Medis</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
